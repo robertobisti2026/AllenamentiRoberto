@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Allenamento 3 Giorni — Project inVictus PWA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.99); opacity: 0.94; }
+      50% { transform: scale(1.015); opacity: 1; }
+    }
+    .timer-active-ring {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Messaggio di feedback non invasivo (mai alert) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3 px-4 py-2.5 rounded-2xl bg-slate-800 border border-emerald-500/40 text-slate-100 text-sm font-medium shadow-2xl max-w-[92vw] text-center"></div>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-4 sm:py-6">
+    <!-- Header -->
+    <header id="app-header" class="surface-card rounded-3xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 mb-4 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              PWA • 3 Giorni
+            </span>
+            <span id="recommended-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Consigliato: Giorno 1
+            </span>
+            <span id="storage-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              Memoria locale limitata
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1.5">
+            Scheda Casalinga — Project inVictus
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Pixel 10a &amp; Galaxy Tab S6 Lite • Delega eventi anti-regressione • Backup Drive ready
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-action="toggle-edit-plan" id="btn-edit-plan" class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer">
+            Modifica scheda
+          </button>
+          <button type="button" data-action="toggle-theme" id="btn-theme" class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer">
+            Tema Chiaro
+          </button>
+          <button type="button" data-action="open-install-modal" class="px-3.5 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs sm:text-sm font-semibold border border-amber-500/30 transition cursor-pointer">
+            Installa App
+          </button>
+          <button type="button" data-action="switch-tab" data-tab="workout" id="btn-tab-workout" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer">
+            Allenamento
+          </button>
+          <button type="button" data-action="switch-tab" data-tab="history" id="btn-tab-history" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer">
+            Storico (<span id="history-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Selettore Giorni -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-4">
+        <button type="button" data-action="select-day" data-day="1" class="day-tab p-3 sm:p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs sm:text-sm font-bold">Giorno 1</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-black/20">~55m</span>
+          </div>
+          <span class="text-[11px] sm:text-xs opacity-90 line-clamp-1">Spalle &amp; Tricipiti</span>
+        </button>
+
+        <button type="button" data-action="select-day" data-day="2" class="day-tab p-3 sm:p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs sm:text-sm font-bold">Giorno 2</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-black/20">~45m</span>
+          </div>
+          <span class="text-[11px] sm:text-xs opacity-90 line-clamp-1">Gambe &amp; Core</span>
+        </button>
+
+        <button type="button" data-action="select-day" data-day="3" class="day-tab p-3 sm:p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs sm:text-sm font-bold">Giorno 3</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-black/20">~50m</span>
+          </div>
+          <span class="text-[11px] sm:text-xs opacity-90 line-clamp-1">Dorso, Petto, Bicipiti</span>
+        </button>
+      </div>
+
+      <!-- Avviso recupero 48h -->
+      <div id="recovery-alert" class="hidden mt-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 px-4 py-3 text-xs sm:text-sm text-amber-200 flex items-start gap-2.5">
+        <span class="text-base leading-none mt-0.5">⚠️</span>
+        <div id="recovery-alert-text"></div>
+      </div>
+    </header>
+
+    <!-- VISTA ALLENAMENTO -->
+    <main id="view-workout" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <section class="lg:col-span-7 space-y-3">
+        <!-- Progresso seduta + Toolbar Modifica Scheda -->
+        <div class="surface-card rounded-3xl bg-slate-900/95 border border-slate-800 p-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 id="day-title" class="text-base sm:text-lg font-bold text-white">Giorno 1 — Spalle / Tricipiti</h2>
+              <p id="day-subtitle" class="text-xs text-slate-400">Scheda precaricata</p>
+            </div>
+            <div class="text-right">
+              <span id="sets-progress-label" class="text-sm font-bold text-emerald-400 tabular-nums">0 / 0 serie</span>
+              <div class="text-[11px] text-slate-400" id="sets-percent-label">0%</div>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="sets-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div id="plan-editor-toolbar" class="hidden mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-action="add-exercise" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+                + Aggiungi esercizio
+              </button>
+              <button type="button" data-action="ask-reset-plan" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition cursor-pointer">
+                Ripristina predefiniti
+              </button>
+            </div>
+            <span class="text-[11px] text-amber-300 font-medium">Salvataggio in pw_tracker_plan_v1</span>
+          </div>
+
+          <!-- Conferma inline ripristino (mai confirm()) -->
+          <div id="reset-plan-confirm" class="hidden mt-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-100">
+            <span>Ripristinare tutti i 3 giorni ai valori predefiniti?</span>
+            <div class="flex items-center gap-2">
+              <button type="button" data-action="confirm-reset-plan" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold cursor-pointer">Conferma</button>
+              <button type="button" data-action="cancel-reset-plan" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold cursor-pointer">Annulla</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Esercizi -->
+        <div id="exercises-container" class="space-y-3"></div>
+
+        <!-- Note & Salvataggio sessione -->
+        <div class="surface-card rounded-3xl bg-slate-900/95 border border-slate-800 p-4 space-y-3">
+          <label for="session-notes" class="block text-xs sm:text-sm font-semibold text-slate-200">
+            Note della sessione (scostamenti, sensazioni, RPE)
+          </label>
+          <textarea id="session-notes" rows="2" placeholder="Es. Ottima spinta su Military press, ultimo ciclo finisher gestito bene..." class="w-full rounded-2xl bg-slate-950/80 border border-slate-700 focus:border-emerald-500 focus:outline-none px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500"></textarea>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" data-action="save-session" class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base transition cursor-pointer shadow-lg shadow-emerald-500/20">
+              Salva sessione nello storico
+            </button>
+            <button type="button" data-action="reset-checks" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition cursor-pointer">
+              Azzera spunte
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timer Dedicato (sticky su Galaxy Tab S6 Lite / desktop) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-4">
+        <div id="timer-card" class="surface-card rounded-3xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider font-bold text-amber-400">Timer Dedicato</span>
+              <h2 id="timer-exercise-name" class="text-base sm:text-lg font-bold text-white line-clamp-1">Recupero Serie</h2>
+            </div>
+            <button type="button" data-action="toggle-wakelock" id="btn-wake-lock" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition cursor-pointer">
+              Schermo: Off
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1.5 rounded-2xl border border-slate-800">
+            <button type="button" data-action="timer-mode" data-mode="recovery" class="timer-mode-btn py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">
+              Recupero
+            </button>
+            <button type="button" data-action="timer-mode" data-mode="finisher" class="timer-mode-btn py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">
+              Finisher 10"/5"
+            </button>
+            <button type="button" data-action="timer-mode" data-mode="iso" class="timer-mode-btn py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">
+              Iso / Core
+            </button>
+          </div>
+
+          <div class="rounded-3xl bg-slate-950 border border-slate-800 p-5 text-center">
+            <div id="timer-phase-label" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-2">
+              PRONTO
+            </div>
+            <div id="timer-display" class="text-5xl sm:text-6xl font-extrabold tabular-nums tracking-tight text-white">
+              02:00
+            </div>
+            <div id="timer-subinfo" class="text-xs sm:text-sm text-slate-400 mt-2">
+              Durata impostata: 120s
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="timer-preset" data-sec="45" class="flex-1 min-w-[64px] py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer">45s</button>
+            <button type="button" data-action="timer-preset" data-sec="60" class="flex-1 min-w-[64px] py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer">60s</button>
+            <button type="button" data-action="timer-preset" data-sec="90" class="flex-1 min-w-[64px] py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer">90s</button>
+            <button type="button" data-action="timer-preset" data-sec="120" class="flex-1 min-w-[64px] py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer">120s</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-action="timer-start" id="btn-timer-start" class="col-span-2 py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm sm:text-base transition cursor-pointer">
+              Avvia
+            </button>
+            <button type="button" data-action="timer-reset" class="py-3.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-700 transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+            <span>Segnale acustico Web Audio API</span>
+            <button type="button" data-action="test-beep" class="underline text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              Testa beep
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- VISTA STORICO & BACKUP -->
+    <section id="view-history" class="hidden space-y-4">
+      <div class="surface-card rounded-3xl bg-slate-900/95 border border-slate-800 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">Storico Sedute &amp; Backup</h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Storico in <code class="text-emerald-300">pw_tracker_history_v1</code> • Esporta JSON/CSV per Google Drive o importa un backup.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-action="export-json" class="px-3.5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold cursor-pointer">
+              Esporta JSON
+            </button>
+            <button type="button" data-action="export-csv" class="px-3.5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold cursor-pointer">
+              Esporta CSV
+            </button>
+            <label class="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 cursor-pointer">
+              Importa JSON
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Installa App -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" data-action="backdrop-close-modal">
+    <div class="max-w-md w-full rounded-3xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Installa come App (PWA)</h3>
+        <button type="button" data-action="close-install-modal" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-300 text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-300">
+        <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5">
+          <p class="font-bold text-emerald-400 mb-1">Pixel 10a (Chrome Android)</p>
+          <p>Apri il file in Chrome, tocca <strong>⋮</strong> e scegli <strong>Aggiungi a schermata Home</strong>.</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5">
+          <p class="font-bold text-amber-400 mb-1">Galaxy Tab S6 Lite (Chrome)</p>
+          <p>Tocca <strong>⋮</strong> → <strong>Aggiungi a schermata Home</strong>. Ideale con il Timer affiancato.</p>
+        </div>
+      </div>
+      <button type="button" data-action="close-install-modal" class="w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-bold cursor-pointer">
+        Ho capito
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // SCHEDA PREDEFINITA A 3 GIORNI (PROJECT INVICTUS)
+      // =====================================================================
+      const DEFAULT_PLAN = {
+        1: {
+          id: 1,
+          title: 'Giorno 1 — Spalle / Tricipiti',
+          subtitle: 'Spinta verticale, isolamento e finisher 10"/5" x10',
+          muscles: ['spalle', 'tricipiti'],
+          exercises: [
+            { id: 'd1-mil', name: 'Military press', sets: 6, repsLabel: '6 rep', loadLabel: '10 kg', restSec: 120, timerMode: 'recovery' },
+            { id: 'd1-french', name: 'French press', sets: 4, repsLabel: '8 rep', loadLabel: '7 kg', restSec: 90, timerMode: 'recovery' },
+            { id: 'd1-lat', name: 'Alzate laterali', sets: 4, repsLabel: '8 rep', loadLabel: '6 kg', restSec: 75, timerMode: 'recovery' },
+            { id: 'd1-fin', name: 'Finisher spalle/tricipiti', sets: 10, repsLabel: '10" / 5" ciclo', loadLabel: 'Corpo libero', restSec: 5, timerMode: 'finisher' }
+          ]
+        },
+        2: {
+          id: 2,
+          title: 'Giorno 2 — Gambe / Core',
+          subtitle: 'Forza inferiore, catena posteriore e tenuta isometrica',
+          muscles: ['gambe', 'core'],
+          exercises: [
+            { id: 'd2-squat', name: 'Squat/Affondi', sets: 5, repsLabel: '8 rep', loadLabel: '16 kg', restSec: 120, timerMode: 'recovery' },
+            { id: 'd2-rdl', name: 'Stacco rumeno', sets: 4, repsLabel: '10 rep', loadLabel: '16 kg', restSec: 105, timerMode: 'recovery' },
+            { id: 'd2-plank', name: 'Plank/Core isometrico', sets: 3, repsLabel: '45"', loadLabel: 'Corpo libero', restSec: 60, timerMode: 'iso' }
+          ]
+        },
+        3: {
+          id: 3,
+          title: 'Giorno 3 — Dorso / Petto / Bicipiti / Posteriori',
+          subtitle: 'Trazione, spinta a terra, braccia e deltoidi posteriori',
+          muscles: ['dorso', 'petto', 'bicipiti', 'posteriori'],
+          exercises: [
+            { id: 'd3-row', name: 'Rematore manubri', sets: 5, repsLabel: '8 rep', loadLabel: '14 kg', restSec: 105, timerMode: 'recovery' },
+            { id: 'd3-floor', name: 'Floor press', sets: 4, repsLabel: '8 rep', loadLabel: '14 kg', restSec: 90, timerMode: 'recovery' },
+            { id: 'd3-curl', name: 'Curl bicipiti', sets: 3, repsLabel: '8 rep', loadLabel: '9 kg', restSec: 75, timerMode: 'recovery' },
+            { id: 'd3-rear', name: 'Face pull/Posteriori', sets: 3, repsLabel: '12 rep', loadLabel: '6 kg', restSec: 60, timerMode: 'recovery' }
+          ]
+        }
+      };
+
+      const STORAGE_KEYS = {
+        PLAN: 'pw_tracker_plan_v1',
+        HISTORY: 'pw_tracker_history_v1',
+        DRAFTS: 'pw_tracker_drafts_v1',
+        THEME: 'pw_tracker_theme_v1'
+      };
+
+      const memoryStorage = Object.create(null);
+      let storageWarningShown = false;
+
+      function clonePlan() {
+        return JSON.parse(JSON.stringify(DEFAULT_PLAN));
+      }
+
+      function markStorageWarning() {
+        const badge = document.getElementById('storage-badge');
+        if (badge) badge.classList.remove('hidden');
+        if (!storageWarningShown) {
+          storageWarningShown = true;
+          showToast('localStorage non disponibile: uso memoria temporanea');
+        }
+      }
+
+      function readStorage(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (_) {
+          markStorageWarning();
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+      }
+
+      function writeStorage(key, value) {
+        memoryStorage[key] = value;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (_) {
+          markStorageWarning();
+        }
+      }
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = readStorage(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (_) {
+          markStorageWarning();
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          writeStorage(key, JSON.stringify(value));
+        } catch (_) {
+          markStorageWarning();
+        }
+      }
+
+      function escapeAttr(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function parseRestSeconds(input, fallback = 90) {
+        if (typeof input === 'number' && Number.isFinite(input)) return Math.max(5, Math.round(input));
+        const str = String(input || '').trim().toLowerCase();
+        if (!str) return fallback;
+        const minMatch = str.match(/(\d+(?:[.,]\d+)?)\s*m(?:in)?(?:\s*(\d+))?/);
+        if (minMatch) {
+          return Math.max(5, Math.round(parseFloat(minMatch[1].replace(',', '.')) * 60 + (minMatch[2] ? parseInt(minMatch[2], 10) : 0)));
+        }
+        const numMatch = str.match(/(\d+)/);
+        return numMatch ? Math.max(5, parseInt(numMatch[1], 10)) : fallback;
+      }
+
+      function normalizePlan(rawPlan) {
+        const base = clonePlan();
+        if (!rawPlan || typeof rawPlan !== 'object') return base;
+        [1, 2, 3].forEach((d) => {
+          const day = rawPlan[d];
+          if (day && Array.isArray(day.exercises) && day.exercises.length) {
+            base[d] = {
+              id: d,
+              title: String(day.title || base[d].title),
+              subtitle: String(day.subtitle || base[d].subtitle),
+              muscles: Array.isArray(day.muscles) ? day.muscles : base[d].muscles,
+              exercises: day.exercises.map((ex, idx) => ({
+                id: String(ex.id || `d${d}-ex-${idx}`),
+                name: String(ex.name || 'Esercizio'),
+                sets: Math.min(12, Math.max(1, parseInt(ex.sets, 10) || 3)),
+                repsLabel: String(ex.repsLabel || '8 rep'),
+                loadLabel: String(ex.loadLabel || 'Corpo libero'),
+                restSec: parseRestSeconds(ex.restSec, 90),
+                timerMode: ['recovery', 'finisher', 'iso'].includes(ex.timerMode) ? ex.timerMode : 'recovery'
+              }))
+            };
+          }
+        });
+        return base;
+      }
+
+      // =====================================================================
+      // STATO GLOBALE
+      // =====================================================================
+      const loadedPlan = loadJSON(STORAGE_KEYS.PLAN, null);
+      const loadedHistory = loadJSON(STORAGE_KEYS.HISTORY, []);
+      const loadedDrafts = loadJSON(STORAGE_KEYS.DRAFTS, {});
+      const loadedTheme = readStorage(STORAGE_KEYS.THEME);
+
+      const state = {
+        currentDay: 1,
+        activeTab: 'workout',
+        editPlanMode: false,
+        theme: loadedTheme === 'light' ? 'light' : 'dark',
+        plan: normalizePlan(loadedPlan),
+        history: Array.isArray(loadedHistory) ? loadedHistory : [],
+        drafts: loadedDrafts && typeof loadedDrafts === 'object' ? loadedDrafts : {},
+        timer: {
+          mode: 'recovery',
+          exerciseName: 'Recupero Serie',
+          remainingSec: 120,
+          totalSec: 120,
+          running: false,
+          cycle: 1,
+          totalCycles: 10,
+          phase: 'rest',
+          intervalId: null
+        },
+        wakeLock: null,
+        audioCtx: null
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-3');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2500);
+      }
+
+      function getDraftForDay(dayId) {
+        const day = state.plan[dayId];
+        const raw = state.drafts[dayId] || {};
+        const weights = Object.assign({}, raw.weights || {});
+        const checks = Object.assign({}, raw.checks || {});
+        day.exercises.forEach((ex) => {
+          if (weights[ex.id] === undefined) weights[ex.id] = ex.loadLabel;
+          const prev = Array.isArray(checks[ex.id]) ? checks[ex.id] : [];
+          checks[ex.id] = Array.from({ length: ex.sets }, (_, i) => Boolean(prev[i]));
+        });
+        return { weights, checks, notes: String(raw.notes || '') };
+      }
+
+      function saveDraftForDay(dayId, draft) {
+        state.drafts[dayId] = draft;
+        saveJSON(STORAGE_KEYS.DRAFTS, state.drafts);
+      }
+
+      function savePlan() {
+        saveJSON(STORAGE_KEYS.PLAN, state.plan);
+      }
+
+      // =====================================================================
+      // AUDIO & WAKE LOCK
+      // =====================================================================
+      function playBeep(freq = 880, durationMs = 170, count = 1) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audioCtx) state.audioCtx = new AudioCtx();
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+          for (let i = 0; i < count; i++) {
+            const start = state.audioCtx.currentTime + i * 0.26;
+            const osc = state.audioCtx.createOscillator();
+            const gain = state.audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + durationMs / 1000);
+            osc.connect(gain);
+            gain.connect(state.audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + durationMs / 1000 + 0.03);
+          }
+        } catch (_) {}
+      }
+
+      async function toggleWakeLock() {
+        const btn = document.getElementById('btn-wake-lock');
+        if (state.wakeLock) {
+          try { await state.wakeLock.release(); } catch (_) {}
+          state.wakeLock = null;
+          if (btn) btn.textContent = 'Schermo: Off';
+          showToast('Wake Lock disattivato');
+          return;
+        }
+        try {
+          if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+            state.wakeLock = await navigator.wakeLock.request('screen');
+            if (btn) btn.textContent = 'Schermo: On';
+            showToast('Schermo mantenuto attivo');
+            state.wakeLock.addEventListener('release', () => {
+              state.wakeLock = null;
+              if (btn) btn.textContent = 'Schermo: Off';
+            });
+          } else {
+            showToast('Wake Lock non supportato in questo browser');
+          }
+        } catch (_) {
+          showToast('Impossibile attivare Wake Lock');
+        }
+      }
+
+      // =====================================================================
+      // RECUPERO 48H & GIORNO CONSIGLIATO
+      // =====================================================================
+      function computeRecommendedDay() {
+        if (!state.history.length) return 1;
+        const lastDay = Number(state.history[0].dayId) || 1;
+        return (lastDay % 3) + 1;
+      }
+
+      function getRecoveryWarning(dayId) {
+        if (!state.history.length) return null;
+        const dayMuscles = state.plan[dayId].muscles || [];
+        const now = Date.now();
+        const limit = 48 * 60 * 60 * 1000;
+        for (const entry of state.history) {
+          const ts = new Date(entry.dateISO).getTime();
+          if (!Number.isFinite(ts)) continue;
+          const elapsed = now - ts;
+          if (elapsed >= 0 && elapsed < limit) {
+            const overlap = (entry.muscles || []).filter((m) => dayMuscles.includes(m));
+            if (overlap.length) {
+              const hours = Math.max(1, Math.round(elapsed / 3600000));
+              return `Hai allenato <strong>${overlap.join(', ')}</strong> nel Giorno ${entry.dayId} circa <strong>${hours} ore fa</strong> (sotto le 48h consigliate).`;
+            }
+          }
+        }
+        return null;
+      }
+
+      // =====================================================================
+      // RENDERING
+      // =====================================================================
+      function applyTheme() {
+        const isLight = state.theme === 'light';
+        const btn = document.getElementById('btn-theme');
+        if (btn) btn.textContent = isLight ? 'Tema Scuro' : 'Tema Chiaro';
+
+        document.body.className = isLight
+          ? 'bg-slate-100 text-slate-900 min-h-screen'
+          : 'bg-slate-950 text-slate-100 min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200';
+
+        document.querySelectorAll('.surface-card').forEach((el) => {
+          el.classList.toggle('bg-slate-900/95', !isLight);
+          el.classList.toggle('border-slate-800', !isLight);
+          el.classList.toggle('bg-white', isLight);
+          el.classList.toggle('border-slate-200', isLight);
+        });
+      }
+
+      function renderHeader() {
+        const rec = computeRecommendedDay();
+        const recBadge = document.getElementById('recommended-badge');
+        if (recBadge) recBadge.textContent = `Consigliato: Giorno ${rec}`;
+
+        const histCount = document.getElementById('history-count');
+        if (histCount) histCount.textContent = String(state.history.length);
+
+        const editBtn = document.getElementById('btn-edit-plan');
+        if (editBtn) {
+          editBtn.textContent = state.editPlanMode ? 'Fine modifica' : 'Modifica scheda';
+          editBtn.className = state.editPlanMode
+            ? 'px-3.5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition cursor-pointer'
+            : 'px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer';
+        }
+
+        const toolbar = document.getElementById('plan-editor-toolbar');
+        if (toolbar) toolbar.classList.toggle('hidden', !state.editPlanMode);
+        if (!state.editPlanMode) {
+          const confirmBox = document.getElementById('reset-plan-confirm');
+          if (confirmBox) confirmBox.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.day-tab').forEach((btn) => {
+          const d = Number(btn.dataset.day);
+          const active = d === state.currentDay;
+          btn.className =
+            'day-tab p-3 sm:p-3.5 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-1 ' +
+            (active
+              ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+              : 'bg-slate-950/70 text-slate-200 border-slate-800 hover:border-slate-600');
+        });
+
+        const alertEl = document.getElementById('recovery-alert');
+        const alertText = document.getElementById('recovery-alert-text');
+        const warning = getRecoveryWarning(state.currentDay);
+        if (alertEl && alertText) {
+          if (warning) {
+            alertText.innerHTML = warning;
+            alertEl.classList.remove('hidden');
+          } else {
+            alertEl.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderExercises() {
+        const day = state.plan[state.currentDay];
+        const draft = getDraftForDay(day.id);
+
+        document.getElementById('day-title').textContent = day.title;
+        document.getElementById('day-subtitle').textContent = day.subtitle;
+        document.getElementById('session-notes').value = draft.notes;
+
+        const container = document.getElementById('exercises-container');
+        let totalSets = 0;
+        let doneSets = 0;
+
+        const html = day.exercises.map((ex, idx) => {
+          const checks = draft.checks[ex.id] || [];
+          const loadVal = draft.weights[ex.id] ?? ex.loadLabel;
+          totalSets += checks.length;
+          doneSets += checks.filter(Boolean).length;
+
+          const checksHtml = checks.map((checked, sIdx) => `
+            <button type="button" data-action="toggle-set" data-ex-id="${escapeAttr(ex.id)}" data-set-idx="${sIdx}"
+              class="min-w-[46px] h-11 px-3 rounded-2xl font-bold text-sm border transition cursor-pointer ${
+                checked
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                  : 'bg-slate-950/80 text-slate-300 border-slate-700 hover:border-emerald-500/60'
+              }">
+              ${checked ? '✓ ' : ''}S${sIdx + 1}
+            </button>
+          `).join('');
+
+          const editorHtml = state.editPlanMode ? `
+            <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-action="move-exercise" data-index="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold cursor-pointer">↑</button>
+                  <button type="button" data-action="move-exercise" data-index="${idx}" data-dir="1" ${idx === day.exercises.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold cursor-pointer">↓</button>
+                  <span class="text-xs font-semibold text-slate-300 ml-1">Serie (${ex.sets}/12):</span>
+                  <button type="button" data-action="change-sets" data-ex-id="${escapeAttr(ex.id)}" data-delta="-1" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-extrabold cursor-pointer">−</button>
+                  <button type="button" data-action="change-sets" data-ex-id="${escapeAttr(ex.id)}" data-delta="1" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-extrabold cursor-pointer">+</button>
+                </div>
+                <button type="button" data-action="remove-exercise" data-ex-id="${escapeAttr(ex.id)}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold cursor-pointer">
+                  Rimuovi
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <label class="block text-[11px] text-slate-400">
+                  Nome
+                  <input type="text" data-field="name" data-ex-id="${escapeAttr(ex.id)}" value="${escapeAttr(ex.name)}" class="plan-input mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </label>
+                <label class="block text-[11px] text-slate-400">
+                  Ripetizioni / Tempo
+                  <input type="text" data-field="repsLabel" data-ex-id="${escapeAttr(ex.id)}" value="${escapeAttr(ex.repsLabel)}" class="plan-input mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </label>
+                <label class="block text-[11px] text-slate-400">
+                  Carico
+                  <input type="text" data-field="loadLabel" data-ex-id="${escapeAttr(ex.id)}" value="${escapeAttr(ex.loadLabel)}" class="plan-input mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-amber-300 focus:border-amber-400 focus:outline-none" />
+                </label>
+                <label class="block text-[11px] text-slate-400">
+                  Recupero (sec)
+                  <input type="number" min="5" max="600" data-field="restSec" data-ex-id="${escapeAttr(ex.id)}" value="${escapeAttr(ex.restSec)}" class="plan-input mt-1 w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                </label>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <article class="surface-card rounded-3xl bg-slate-900/95 border p-4 space-y-3 ${state.editPlanMode ? 'border-amber-500/40' : 'border-slate-800'}">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">${idx + 1}</span>
+                    <h3 class="text-sm sm:text-base font-bold text-white">${escapeAttr(ex.name)}</h3>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">${ex.sets}x ${escapeAttr(ex.repsLabel)} • Rec. ${ex.restSec}s</p>
+                </div>
+                <input type="text" data-ex-id="${escapeAttr(ex.id)}" value="${escapeAttr(loadVal)}" aria-label="Carico sessione"
+                  class="session-load-input w-28 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 text-xs font-bold text-amber-300 text-right tabular-nums" />
+              </div>
+              ${editorHtml}
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap gap-1.5">${checksHtml}</div>
+                <button type="button" data-action="start-exercise-timer" data-ex-id="${escapeAttr(ex.id)}"
+                  class="px-3.5 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition cursor-pointer">
+                  ${ex.timerMode === 'finisher' ? 'Avvia 10"/5" x10' : `Avvia rec. ${ex.restSec}s`}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+
+        const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+        document.getElementById('sets-progress-label').textContent = `${doneSets} / ${totalSets} serie`;
+        document.getElementById('sets-percent-label').textContent = `${pct}%`;
+        document.getElementById('sets-progress-bar').style.width = `${pct}%`;
+        applyTheme();
+      }
+
+      function renderHistory() {
+        const list = document.getElementById('history-list');
+        if (!state.history.length) {
+          list.innerHTML = `
+            <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-6 text-center text-sm text-slate-400">
+              Nessuna sessione salvata. Completa una scheda e tocca <strong>Salva sessione nello storico</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = state.history.map((item) => {
+          const dt = new Date(item.dateISO);
+          const dateLabel = Number.isFinite(dt.getTime())
+            ? dt.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : item.dateISO;
+          const chips = (item.exercises || []).map((ex) =>
+            `<span class="inline-block px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300">${escapeAttr(ex.name)}: ${ex.setsDone}/${ex.setsTotal} @ ${escapeAttr(ex.load)}</span>`
+          ).join(' ');
+
+          return `
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-white">${escapeAttr(item.dayTitle)}</h3>
+                  <p class="text-xs text-slate-400">${escapeAttr(dateLabel)}</p>
+                </div>
+                <button type="button" data-action="delete-history" data-id="${escapeAttr(item.id)}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-semibold border border-rose-500/30 cursor-pointer">
+                  Elimina
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${chips}</div>
+              ${item.notes ? `<p class="text-xs text-amber-200/90 italic">Note: ${escapeAttr(item.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // TIMER
+      // =====================================================================
+      function stopTimerInterval() {
+        if (state.timer.intervalId) {
+          clearInterval(state.timer.intervalId);
+          state.timer.intervalId = null;
+        }
+      }
+
+      function setTimerMode(mode, sec = null) {
+        stopTimerInterval();
+        state.timer.running = false;
+        state.timer.mode = mode;
+
+        if (mode === 'finisher') {
+          state.timer.cycle = 1;
+          state.timer.totalCycles = 10;
+          state.timer.phase = 'work';
+          state.timer.totalSec = 10;
+          state.timer.remainingSec = 10;
+        } else if (mode === 'iso') {
+          const val = sec || 45;
+          state.timer.phase = 'work';
+          state.timer.totalSec = val;
+          state.timer.remainingSec = val;
+        } else {
+          const val = sec || 120;
+          state.timer.phase = 'rest';
+          state.timer.totalSec = val;
+          state.timer.remainingSec = val;
+        }
+        renderTimer();
+      }
+
+      function toggleTimer() {
+        if (state.timer.running) {
+          state.timer.running = false;
+          stopTimerInterval();
+          renderTimer();
+          return;
+        }
+        state.timer.running = true;
+        playBeep(740, 120, 1);
+        stopTimerInterval();
+
+        state.timer.intervalId = setInterval(() => {
+          state.timer.remainingSec -= 1;
+          if (state.timer.remainingSec <= 0) {
+            if (state.timer.mode === 'finisher') {
+              if (state.timer.phase === 'work') {
+                playBeep(520, 150, 1);
+                state.timer.phase = 'rest';
+                state.timer.remainingSec = 5;
+              } else if (state.timer.cycle < state.timer.totalCycles) {
+                playBeep(960, 160, 2);
+                state.timer.cycle += 1;
+                state.timer.phase = 'work';
+                state.timer.remainingSec = 10;
+              } else {
+                playBeep(1046, 280, 3);
+                state.timer.running = false;
+                state.timer.remainingSec = 0;
+                stopTimerInterval();
+                showToast('Finisher 10"/5" x10 completato!');
+              }
+            } else {
+              playBeep(980, 220, 3);
+              state.timer.running = false;
+              state.timer.remainingSec = 0;
+              stopTimerInterval();
+              showToast('Timer completato!');
+            }
+          }
+          renderTimer();
+        }, 1000);
+
+        renderTimer();
+      }
+
+      function renderTimer() {
+        const t = state.timer;
+        const s = Math.max(0, Math.floor(t.remainingSec));
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+
+        document.getElementById('timer-exercise-name').textContent = t.exerciseName;
+        document.getElementById('timer-display').textContent = `${mm}:${ss}`;
+        document.getElementById('btn-timer-start').textContent = t.running ? 'Pausa' : 'Avvia';
+        document.getElementById('timer-card').classList.toggle('timer-active-ring', t.running);
+
+        const phaseEl = document.getElementById('timer-phase-label');
+        const subEl = document.getElementById('timer-subinfo');
+
+        if (t.mode === 'finisher') {
+          phaseEl.textContent = t.running ? (t.phase === 'work' ? 'TENUTA 10"' : 'RIPOSO 5"') : 'FINISHER 10"/5"';
+          subEl.textContent = `Ciclo ${t.cycle} / ${t.totalCycles} • Automatico`;
+        } else if (t.mode === 'iso') {
+          phaseEl.textContent = t.running ? 'ISOMETRICO ATTIVO' : 'ISO / CORE';
+          subEl.textContent = `Durata impostata: ${t.totalSec}s`;
+        } else {
+          phaseEl.textContent = t.running ? 'RECUPERO IN CORSO' : 'RECUPERO';
+          subEl.textContent = `Durata impostata: ${t.totalSec}s`;
+        }
+
+        document.querySelectorAll('.timer-mode-btn').forEach((btn) => {
+          const active = btn.dataset.mode === t.mode;
+          btn.className =
+            'timer-mode-btn py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer ' +
+            (active ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800');
+        });
+      }
+
+      // =====================================================================
+      // STORICO & EXPORT / IMPORT
+      // =====================================================================
+      function saveSession() {
+        const day = state.plan[state.currentDay];
+        const draft = getDraftForDay(day.id);
+
+        const entry = {
+          id: 'sess_' + Date.now(),
+          dateISO: new Date().toISOString(),
+          dayId: day.id,
+          dayTitle: day.title,
+          muscles: day.muscles,
+          notes: draft.notes.trim(),
+          exercises: day.exercises.map((ex) => ({
+            id: ex.id,
+            name: ex.name,
+            setsDone: (draft.checks[ex.id] || []).filter(Boolean).length,
+            setsTotal: ex.sets,
+            load: draft.weights[ex.id] ?? ex.loadLabel
+          }))
+        };
+
+        state.history.unshift(entry);
+        saveJSON(STORAGE_KEYS.HISTORY, state.history);
+        renderHeader();
+        renderHistory();
+        showToast(`Giorno ${day.id} salvato nello storico`);
+      }
+
+      function downloadBlob(filename, text, mime) {
+        const blob = new Blob([text], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        const day = new Date().toISOString().slice(0, 10);
+        downloadBlob(
+          `allenamenti_backup_${day}.json`,
+          JSON.stringify({ plan: state.plan, history: state.history }, null, 2),
+          'application/json'
+        );
+        showToast('Backup JSON esportato');
+      }
+
+      function exportCSV() {
+        const rows = [['Data', 'Giorno', 'Esercizio', 'SerieCompletate', 'SerieTotali', 'Carico', 'Note']];
+        state.history.forEach((sess) => {
+          (sess.exercises || []).forEach((ex) => {
+            rows.push([
+              sess.dateISO,
+              `Giorno ${sess.dayId}`,
+              `"${String(ex.name || '').replace(/"/g, '""')}"`,
+              ex.setsDone,
+              ex.setsTotal,
+              `"${String(ex.load || '').replace(/"/g, '""')}"`,
+              `"${String(sess.notes || '').replace(/"/g, '""')}"`
+            ]);
+          });
+        });
+        const day = new Date().toISOString().slice(0, 10);
+        downloadBlob(`allenamenti_storico_${day}.csv`, rows.map((r) => r.join(';')).join('\n'), 'text/csv;charset=utf-8;');
+        showToast('Storico CSV esportato');
+      }
+
+      function importJSONFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed)) {
+              state.history = parsed;
+            } else if (parsed && Array.isArray(parsed.history)) {
+              state.history = parsed.history;
+              if (parsed.plan) {
+                state.plan = normalizePlan(parsed.plan);
+                savePlan();
+              }
+            } else {
+              throw new Error('Formato non valido');
+            }
+            saveJSON(STORAGE_KEYS.HISTORY, state.history);
+            renderHeader();
+            renderExercises();
+            renderHistory();
+            showToast('Backup JSON importato');
+          } catch (_) {
+            showToast('File JSON non valido');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =====================================================================
+      // UNICO LISTENER CENTRALIZZATO (EVENT DELEGATION)
+      // =====================================================================
+      function switchTab(tab) {
+        state.activeTab = tab === 'history' ? 'history' : 'workout';
+        const isWorkout = state.activeTab === 'workout';
+        document.getElementById('view-workout').classList.toggle('hidden', !isWorkout);
+        document.getElementById('view-history').classList.toggle('hidden', isWorkout);
+
+        const btnW = document.getElementById('btn-tab-workout');
+        const btnH = document.getElementById('btn-tab-history');
+        btnW.className = isWorkout
+          ? 'px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer'
+          : 'px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer';
+        btnH.className = !isWorkout
+          ? 'px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer'
+          : 'px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition cursor-pointer';
+
+        if (!isWorkout) renderHistory();
+      }
+
+      document.addEventListener('click', (event) => {
+        const modal = document.getElementById('install-modal');
+        const actionEl = event.target.closest('[data-action]');
+        if (!actionEl) {
+          if (modal && event.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+          return;
+        }
+
+        const action = actionEl.dataset.action;
+        const day = state.plan[state.currentDay];
+
+        switch (action) {
+          case 'select-day':
+            state.currentDay = Number(actionEl.dataset.day) || 1;
+            switchTab('workout');
+            renderHeader();
+            renderExercises();
+            break;
+
+          case 'switch-tab':
+            switchTab(actionEl.dataset.tab);
+            break;
+
+          case 'toggle-edit-plan':
+            state.editPlanMode = !state.editPlanMode;
+            renderHeader();
+            renderExercises();
+            showToast(state.editPlanMode ? 'Modifica scheda attiva' : 'Scheda base salvata');
+            break;
+
+          case 'add-exercise': {
+            const newEx = {
+              id: 'custom_' + Date.now(),
+              name: 'Nuovo esercizio',
+              sets: 3,
+              repsLabel: '8-10 rep',
+              loadLabel: 'Corpo libero',
+              restSec: 90,
+              timerMode: 'recovery'
+            };
+            day.exercises.push(newEx);
+            savePlan();
+            renderExercises();
+            showToast('Esercizio aggiunto');
+            break;
+          }
+
+          case 'remove-exercise': {
+            const exId = actionEl.dataset.exId;
+            day.exercises = day.exercises.filter((e) => e.id !== exId);
+            savePlan();
+            renderExercises();
+            showToast('Esercizio rimosso');
+            break;
+          }
+
+          case 'change-sets': {
+            const ex = day.exercises.find((e) => e.id === actionEl.dataset.exId);
+            if (!ex) break;
+            const delta = Number(actionEl.dataset.delta) || 0;
+            ex.sets = Math.min(12, Math.max(1, ex.sets + delta));
+            savePlan();
+            renderExercises();
+            break;
+          }
+
+          case 'move-exercise': {
+            const idx = Number(actionEl.dataset.index);
+            const dir = Number(actionEl.dataset.dir);
+            const target = idx + dir;
+            if (idx < 0 || target < 0 || target >= day.exercises.length) break;
+            const tmp = day.exercises[idx];
+            day.exercises[idx] = day.exercises[target];
+            day.exercises[target] = tmp;
+            savePlan();
+            renderExercises();
+            break;
+          }
+
+          case 'ask-reset-plan':
+            document.getElementById('reset-plan-confirm').classList.remove('hidden');
+            break;
+
+          case 'cancel-reset-plan':
+            document.getElementById('reset-plan-confirm').classList.add('hidden');
+            break;
+
+          case 'confirm-reset-plan':
+            state.plan = clonePlan();
+            state.drafts = {};
+            savePlan();
+            saveJSON(STORAGE_KEYS.DRAFTS, state.drafts);
+            document.getElementById('reset-plan-confirm').classList.add('hidden');
+            renderHeader();
+            renderExercises();
+            showToast('Scheda predefinita ripristinata');
+            break;
+
+          case 'toggle-set': {
+            const exId = actionEl.dataset.exId;
+            const sIdx = Number(actionEl.dataset.setIdx);
+            const draft = getDraftForDay(day.id);
+            if (Array.isArray(draft.checks[exId]) && sIdx >= 0 && sIdx < draft.checks[exId].length) {
+              draft.checks[exId][sIdx] = !draft.checks[exId][sIdx];
+              saveDraftForDay(day.id, draft);
+              renderExercises();
+            }
+            break;
+          }
+
+          case 'reset-checks': {
+            const draft = getDraftForDay(day.id);
+            day.exercises.forEach((ex) => {
+              draft.checks[ex.id] = Array.from({ length: ex.sets }, () => false);
+            });
+            saveDraftForDay(day.id, draft);
+            renderExercises();
+            showToast('Spunte azzerate');
+            break;
+          }
+
+          case 'save-session':
+            saveSession();
+            break;
+
+          case 'start-exercise-timer': {
+            const ex = day.exercises.find((e) => e.id === actionEl.dataset.exId);
+            if (!ex) break;
+            state.timer.exerciseName = ex.name;
+            if (ex.timerMode === 'finisher') {
+              setTimerMode('finisher');
+            } else if (ex.timerMode === 'iso') {
+              setTimerMode('iso', ex.restSec || 45);
+            } else {
+              setTimerMode('recovery', ex.restSec || 90);
+            }
+            toggleTimer();
+            break;
+          }
+
+          case 'timer-mode':
+            setTimerMode(actionEl.dataset.mode);
+            break;
+
+          case 'timer-preset': {
+            const sec = Number(actionEl.dataset.sec) || 90;
+            const mode = state.timer.mode === 'finisher' ? 'recovery' : state.timer.mode;
+            setTimerMode(mode, sec);
+            break;
+          }
+
+          case 'timer-start':
+            toggleTimer();
+            break;
+
+          case 'timer-reset':
+            setTimerMode(state.timer.mode);
+            break;
+
+          case 'test-beep':
+            playBeep(880, 180, 2);
+            break;
+
+          case 'toggle-wakelock':
+            toggleWakeLock();
+            break;
+
+          case 'export-json':
+            exportJSON();
+            break;
+
+          case 'export-csv':
+            exportCSV();
+            break;
+
+          case 'delete-history': {
+            const id = actionEl.dataset.id;
+            state.history = state.history.filter((h) => h.id !== id);
+            saveJSON(STORAGE_KEYS.HISTORY, state.history);
+            renderHeader();
+            renderHistory();
+            showToast('Sessione eliminata');
+            break;
+          }
+
+          case 'toggle-theme':
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            writeStorage(STORAGE_KEYS.THEME, state.theme);
+            applyTheme();
+            break;
+
+          case 'open-install-modal':
+            if (modal) {
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+            break;
+
+          case 'close-install-modal':
+            if (modal) {
+              modal.classList.add('hidden');
+              modal.classList.remove('flex');
+            }
+            break;
+        }
+      });
+
+      document.addEventListener('change', (event) => {
+        const target = event.target;
+        const day = state.plan[state.currentDay];
+
+        if (target.id === 'input-import-json' && target.files && target.files[0]) {
+          importJSONFile(target.files[0]);
+          target.value = '';
+          return;
+        }
+
+        if (target.classList.contains('session-load-input')) {
+          const exId = target.dataset.exId;
+          const draft = getDraftForDay(day.id);
+          draft.weights[exId] = target.value.trim() || 'Corpo libero';
+          saveDraftForDay(day.id, draft);
+          return;
+        }
+
+        if (target.classList.contains('plan-input')) {
+          const ex = day.exercises.find((e) => e.id === target.dataset.exId);
+          if (!ex) return;
+          const field = target.dataset.field;
+          if (field === 'restSec') {
+            ex.restSec = parseRestSeconds(target.value, 90);
+          } else if (field === 'loadLabel') {
+            ex.loadLabel = target.value.trim() || 'Corpo libero';
+            const draft = getDraftForDay(day.id);
+            draft.weights[ex.id] = ex.loadLabel;
+            saveDraftForDay(day.id, draft);
+          } else if (field === 'name' || field === 'repsLabel') {
+            ex[field] = target.value.trim() || ex[field];
+          }
+          savePlan();
+          renderExercises();
+        }
+      });
+
+      document.addEventListener('input', (event) => {
+        if (event.target && event.target.id === 'session-notes') {
+          const draft = getDraftForDay(state.currentDay);
+          draft.notes = event.target.value;
+          saveDraftForDay(state.currentDay, draft);
+        }
+      });
+
+      // =====================================================================
+      // AVVIO PROTETTO
+      // =====================================================================
+      try {
+        state.currentDay = computeRecommendedDay();
+        renderHeader();
+        renderExercises();
+        renderHistory();
+        renderTimer();
+        applyTheme();
+      } catch (err) {
+        showToast('Errore di inizializzazione gestito in sicurezza');
+        if (window.console && console.error) console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>
