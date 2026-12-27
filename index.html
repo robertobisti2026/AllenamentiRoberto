@@ -300,48 +300,54 @@
       // =====================================================================
       // SCHEDA PREDEFINITA A 3 GIORNI (PROJECT INVICTUS)
       // =====================================================================
-      const DEFAULT_PLAN = {
+const DEFAULT_PLAN = {
         1: {
           id: 1,
-          title: 'Giorno 1 — Spalle / Tricipiti',
-          subtitle: 'Spinta verticale, isolamento e finisher 10"/5" x10',
+          title: 'Giorno 1 — Spalle e Tricipiti',
+          subtitle: '~55-60 min • Spinta verticale, isolamento, dip e finisher',
           muscles: ['spalle', 'tricipiti'],
           exercises: [
             { id: 'd1-mil', name: 'Military press', sets: 6, repsLabel: '6 rep', loadLabel: '10 kg', restSec: 120, timerMode: 'recovery' },
-            { id: 'd1-french', name: 'French press', sets: 4, repsLabel: '8 rep', loadLabel: '7 kg', restSec: 90, timerMode: 'recovery' },
-            { id: 'd1-lat', name: 'Alzate laterali', sets: 4, repsLabel: '8 rep', loadLabel: '6 kg', restSec: 75, timerMode: 'recovery' },
-            { id: 'd1-fin', name: 'Finisher spalle/tricipiti', sets: 10, repsLabel: '10" / 5" ciclo', loadLabel: 'Corpo libero', restSec: 5, timerMode: 'finisher' }
+            { id: 'd1-lat', name: 'Alzate laterali', sets: 4, repsLabel: '8 rep', loadLabel: '6 kg', restSec: 90, timerMode: 'recovery' },
+            { id: 'd1-lat-fin', name: 'Finisher alzate laterali', sets: 10, repsLabel: '10" tenuta / 5" riposo', loadLabel: '2 kg', restSec: 5, timerMode: 'finisher' },
+            { id: 'd1-french', name: 'French press (prima dei dip)', sets: 4, repsLabel: '8 rep', loadLabel: '7 kg', restSec: 120, timerMode: 'recovery' },
+            { id: 'd1-dip', name: 'Dip', sets: 4, repsLabel: '10 rep', loadLabel: 'Corpo libero', restSec: 90, timerMode: 'recovery' },
+            { id: 'd1-dip-fin', name: 'Finisher Dip: Trazioni con l’elastico', sets: 1, repsLabel: 'Alta intensità', loadLabel: 'Elastico', restSec: 60, timerMode: 'recovery' }
           ]
         },
         2: {
           id: 2,
-          title: 'Giorno 2 — Gambe / Core',
-          subtitle: 'Forza inferiore, catena posteriore e tenuta isometrica',
+          title: 'Giorno 2 — Gambe e Core completo',
+          subtitle: '~45-50 min • Gambe, glutei, isometria e chiusura core',
           muscles: ['gambe', 'core'],
           exercises: [
-            { id: 'd2-squat', name: 'Squat/Affondi', sets: 5, repsLabel: '8 rep', loadLabel: '16 kg', restSec: 120, timerMode: 'recovery' },
-            { id: 'd2-rdl', name: 'Stacco rumeno', sets: 4, repsLabel: '10 rep', loadLabel: '16 kg', restSec: 105, timerMode: 'recovery' },
-            { id: 'd2-plank', name: 'Plank/Core isometrico', sets: 3, repsLabel: '45"', loadLabel: 'Corpo libero', restSec: 60, timerMode: 'iso' }
+            { id: 'd2-stepup', name: 'Step-up', sets: 3, repsLabel: '8-10 rep/lato', loadLabel: 'Corpo libero', restSec: 120, timerMode: 'recovery' },
+            { id: 'd2-hip', name: 'Hip thrust (fermo 1-2" in alto)', sets: 4, repsLabel: '10-12 rep (3-4 serie)', loadLabel: 'Corpo libero', restSec: 90, timerMode: 'recovery' },
+            { id: 'd2-squat-iso', name: 'Squat isometrico a 90°', sets: 3, repsLabel: '25-30 sec', loadLabel: 'Corpo libero', restSec: 90, timerMode: 'iso' },
+            { id: 'd2-plank', name: 'Plank (Chiusura Core)', sets: 1, repsLabel: '30 sec lavoro', loadLabel: 'Corpo libero', restSec: 30, timerMode: 'iso' },
+            { id: 'd2-side-plank', name: 'Plank laterale (Chiusura Core)', sets: 2, repsLabel: '20 sec/lato', loadLabel: 'Corpo libero', restSec: 10, timerMode: 'iso' },
+            { id: 'd2-band-core', name: 'Trazioni con l’elastico (Core)', sets: 1, repsLabel: '10/lato (tensioni laterali)', loadLabel: 'Elastico', restSec: 30, timerMode: 'recovery' }
           ]
         },
         3: {
           id: 3,
-          title: 'Giorno 3 — Dorso / Petto / Bicipiti / Posteriori',
-          subtitle: 'Trazione, spinta a terra, braccia e deltoidi posteriori',
+          title: 'Giorno 3 — Dorso, Petto, Bicipiti e Posteriori',
+          subtitle: '~50-55 min • Spinta, trazione, posteriori, bicipiti e chiusura',
           muscles: ['dorso', 'petto', 'bicipiti', 'posteriori'],
           exercises: [
-            { id: 'd3-row', name: 'Rematore manubri', sets: 5, repsLabel: '8 rep', loadLabel: '14 kg', restSec: 105, timerMode: 'recovery' },
-            { id: 'd3-floor', name: 'Floor press', sets: 4, repsLabel: '8 rep', loadLabel: '14 kg', restSec: 90, timerMode: 'recovery' },
-            { id: 'd3-curl', name: 'Curl bicipiti', sets: 3, repsLabel: '8 rep', loadLabel: '9 kg', restSec: 75, timerMode: 'recovery' },
-            { id: 'd3-rear', name: 'Face pull/Posteriori', sets: 3, repsLabel: '12 rep', loadLabel: '6 kg', restSec: 60, timerMode: 'recovery' }
+            { id: 'd3-pushup', name: 'Push-up in posizione elevata', sets: 5, repsLabel: '6 rep', loadLabel: 'Corpo libero', restSec: 120, timerMode: 'recovery' },
+            { id: 'd3-pulley', name: 'Pulley', sets: 5, repsLabel: '8 rep', loadLabel: 'Da impostare', restSec: 120, timerMode: 'recovery' },
+            { id: 'd3-rear', name: 'Alzate posteriori', sets: 3, repsLabel: '10 rep', loadLabel: '2 kg', restSec: 90, timerMode: 'recovery' },
+            { id: 'd3-curl', name: 'Curl bicipiti', sets: 3, repsLabel: '8 rep', loadLabel: '9 kg', restSec: 90, timerMode: 'recovery' },
+            { id: 'd3-superman', name: 'Superman (in chiusura)', sets: 3, repsLabel: '10-12 rep (o 15-20 sec)', loadLabel: 'Corpo libero', restSec: 60, timerMode: 'iso' }
           ]
         }
       };
 
       const STORAGE_KEYS = {
-        PLAN: 'pw_tracker_plan_v1',
+        PLAN: 'pw_tracker_plan_v2',
         HISTORY: 'pw_tracker_history_v1',
-        DRAFTS: 'pw_tracker_drafts_v1',
+        DRAFTS: 'pw_tracker_drafts_v2',
         THEME: 'pw_tracker_theme_v1'
       };
 
